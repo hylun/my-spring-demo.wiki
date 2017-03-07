@@ -274,6 +274,10 @@ jdbc_password=testpass
         <param-name>contextConfigLocation</param-name>
         <param-value>classpath:spring-mybatis.xml</param-value>
     </context-param>
+    <!-- Spring监听器 -->  
+    <listener>  
+        <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>  
+    </listener>
 ```
 在test数据库中，创建一个测试的users表：
 ``` sql
