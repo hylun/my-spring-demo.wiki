@@ -380,10 +380,113 @@ public class MybatisTest {
 ```
 使用JUnit Test执行，如果没有问题，表明Spring跟Mybatis基本集成成功。
 
+# 3.集成Velocity
 
+通过Maven引入Mybatis相关类库，在pom.xml文件的dependencies中，添加如下配置：
+```xml
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context-support</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
 
+        <!-- Velocity模板 -->
+        <dependency>
+            <groupId>org.apache.velocity</groupId>
+            <artifactId>velocity</artifactId>
+            <version>1.7</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.velocity</groupId>
+            <artifactId>velocity-tools</artifactId>
+            <version>2.0</version>
+        </dependency>
+```
+在src/main/resources/spring-mvc.xml中添加如下配置：
+``` xml
+    <!-- 视图模式配置velocity -->
+    <bean id="velocityConfig"
+        class="org.springframework.web.servlet.view.velocity.VelocityConfigurer">
+        <property name="resourceLoaderPath" value="/WEB-INF/views/" />
+        <property name="velocityProperties">
+            <props>
+                <prop key="input.encoding">UTF-8</prop>
+                <prop key="output.encoding">UTF-8</prop>
+            </props>
+        </property>
+    </bean>
+    <!-- 使用VelocityLayoutViewResolver，能够通过布局渲染页面 -->
+    <bean id="viewResolver"
+        class="org.springframework.web.servlet.view.velocity.VelocityLayoutViewResolver">
+        <property name="cache" value="true" />
+        <property name="prefix" value="" />
+        <property name="layoutUrl" value="layout.vm" /><!--默认布局页-->
+        <property name="suffix" value=".vm" />
+        <property name="contentType">
+            <value>text/html;charset=UTF-8</value>
+        </property>
+        <property name="allowSessionOverride" value="true" />
+        <property name="allowRequestOverride" value="true" />
+        <property name="exposeSessionAttributes" value="true" />
+        <property name="requestContextAttribute" value="rc" />
+        <property name="exposeRequestAttributes" value="true" />
+    </bean>
+```
+在src/main/webapp/WEB-INF目录下创建views目录，并添加layout.vm文件，内容如下：
+``` html
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我的测试站点-$title</title>
+<style>
+* {font-family: Microsoft YaHei, Tahoma, Helvetica, Arial,sans-serif;}
+html, body {height: 100%;}
+.header {background-color: #f5f5f5;padding: 20px;}
+.container {padding: 20px;}
+.footer {height: 40px;background-color: #f5f5f5;border-top: 1px solid #ddd;padding: 20px;}
+</style>
+</head>
+<body>
+    <header class="header">
+        <div>
+            <a href="$rc.contextPath/">首页</a>
+        </div>
+    </header>
+    <div class="container">$screen_content</div>
+    <footer class="footer">
+        <div>
+            <p style="float:left">&copy; Hylun 2017</p>
+            <p style="float:right">
+                Powered by <a href="http://my.oschina.net/alun" target="_blank">Alun</a>
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
+```
+在src/main/webapp/WEB-INF/views目录下添加index.vm文件，内容如下：
+``` html
+#set($title = "首页")
+<div>
+首页内容
+</div>
+```
+修改com.springmvcdemo.controllers.IndexController的内容如下：
+``` java
+package com.springmvcdemo.controllers;
 
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-
-
-
+@Controller
+public class IndexController {
+    
+    @RequestMapping("/")
+    public String index(){
+        return "index";
+    }
+}
+```
+在Tomcat中执行项目，打开浏览器查看http://localhost:8080/springmvc-demo/，如果页面显示正常，表明velocity已基本集成成功。
